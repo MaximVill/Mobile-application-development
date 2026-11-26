@@ -11,7 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import com.example.mobileapplicationdevelopment.ui.home.HomeScreen
+import com.example.mobileapplicationdevelopment.ui.navigation.TasksNavHost
 import com.example.mobileapplicationdevelopment.ui.theme.MobileApplicationDevelopmentTheme
 import java.util.Locale
 
@@ -29,10 +29,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalConfiguration provides ruConfig) {
                 MobileApplicationDevelopmentTheme {
                     Surface(modifier = Modifier.fillMaxSize()) {
-                        HomeScreen(
-                            onAddTask = {},
-                            onTaskClick = {}
-                        )
+                        TasksNavHost()
                     }
                 }
             }
