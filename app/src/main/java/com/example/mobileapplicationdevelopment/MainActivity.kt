@@ -1,47 +1,41 @@
 package com.example.mobileapplicationdevelopment
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalConfiguration
+import com.example.mobileapplicationdevelopment.ui.home.HomeScreen
 import com.example.mobileapplicationdevelopment.ui.theme.MobileApplicationDevelopmentTheme
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MobileApplicationDevelopmentTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+            val baseConfig = LocalConfiguration.current
+            val ruConfig = remember(baseConfig) {
+                Configuration(baseConfig).apply {
+                    setLocale(Locale.forLanguageTag("ru-RU"))
+                }
+            }
+            CompositionLocalProvider(LocalConfiguration provides ruConfig) {
+                MobileApplicationDevelopmentTheme {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        HomeScreen(
+                            onAddTask = {},
+                            onTaskClick = {}
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MobileApplicationDevelopmentTheme {
-        Greeting("Android")
     }
 }
