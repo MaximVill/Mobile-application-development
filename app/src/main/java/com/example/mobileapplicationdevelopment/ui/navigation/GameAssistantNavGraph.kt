@@ -1,6 +1,6 @@
 package com.example.mobileapplicationdevelopment.ui.navigation
 
-import androidx.compose.foundation.layout.Box
+import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -14,7 +14,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -26,6 +25,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.mobileapplicationdevelopment.ui.deals.DealsScreen
+import com.example.mobileapplicationdevelopment.ui.feed.FeedScreen
+import com.example.mobileapplicationdevelopment.ui.gamedetail.GameDetailScreen
+import com.example.mobileapplicationdevelopment.ui.games.GamesScreen
 
 private data class BottomNavItem(
     val destination: NavigationDestination,
@@ -105,7 +108,11 @@ fun GameAssistantNavHost(
         modifier = modifier
     ) {
         composable(route = GamesDestination.route) {
-            ScreenPlaceholder(title = GamesDestination.title)
+            GamesScreen(
+                onGameClick = { gameId ->
+                    navController.navigate("${GameDetailDestination.route}/$gameId")
+                }
+            )
         }
 
         composable(
@@ -116,7 +123,13 @@ fun GameAssistantNavHost(
                 }
             )
         ) {
-            ScreenPlaceholder(title = GameDetailDestination.title)
+            GameDetailScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onSearchDealsClick = { gameTitle ->
+                    val encodedQuery = Uri.encode(gameTitle)
+                    navController.navigate(DealsDestination.createRoute(encodedQuery))
+                }
+            )
         }
 
         composable(
@@ -128,22 +141,13 @@ fun GameAssistantNavHost(
                     defaultValue = null
                 }
             )
-        ) {
-            ScreenPlaceholder(title = DealsDestination.title)
+        ) { backStackEntry ->
+            val initialQuery = backStackEntry.arguments?.getString(DealsDestination.QUERY_ARG)
+            DealsScreen(initialQuery = initialQuery)
         }
 
         composable(route = FeedDestination.route) {
-            ScreenPlaceholder(title = FeedDestination.title)
+            FeedScreen()
         }
-    }
-}
-
-@Composable
-private fun ScreenPlaceholder(title: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = title)
     }
 }
