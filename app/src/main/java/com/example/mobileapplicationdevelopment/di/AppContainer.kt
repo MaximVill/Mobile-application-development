@@ -50,6 +50,17 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val original = chain.request()
+                val request = if (original.header("User-Agent") == null) {
+                    original.newBuilder()
+                        .header("User-Agent", APP_USER_AGENT)
+                        .build()
+                } else {
+                    original
+                }
+                chain.proceed(request)
+            }
             .connectTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
@@ -116,5 +127,6 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     private companion object {
         const val NETWORK_TIMEOUT_SECONDS = 10L
+        const val APP_USER_AGENT = "GameAssistantAndroid/1.0 (MobileApp)"
     }
 }

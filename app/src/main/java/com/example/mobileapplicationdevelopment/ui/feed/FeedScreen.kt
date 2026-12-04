@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -26,10 +25,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -38,7 +34,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobileapplicationdevelopment.ui.AppViewModelProvider
 import com.example.mobileapplicationdevelopment.ui.components.EmptyStateView
 import com.example.mobileapplicationdevelopment.ui.components.FeedItemCard
-import com.example.mobileapplicationdevelopment.ui.components.RawgApiKeyDialog
 import com.example.mobileapplicationdevelopment.ui.components.StateContentLayout
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,23 +45,11 @@ fun FeedScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val uriHandler = LocalUriHandler.current
-    var showApiKeyDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(uiState.errorMessage) {
         val message = uiState.errorMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
         viewModel.onEvent(FeedEvent.OnDismissError)
-    }
-
-    if (showApiKeyDialog) {
-        RawgApiKeyDialog(
-            currentKey = uiState.customRawgApiKey,
-            onDismiss = { showApiKeyDialog = false },
-            onSave = { newKey ->
-                viewModel.onEvent(FeedEvent.OnSaveApiKey(newKey))
-                showApiKeyDialog = false
-            }
-        )
     }
 
     Scaffold(
@@ -76,12 +59,6 @@ fun FeedScreen(
             TopAppBar(
                 title = { Text(text = "Новости и раздачи") },
                 actions = {
-                    IconButton(onClick = { showApiKeyDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Key,
-                            contentDescription = "Настроить RAWG API ключ"
-                        )
-                    }
                     IconButton(onClick = { viewModel.onEvent(FeedEvent.OnRefresh) }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
